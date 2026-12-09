@@ -5,7 +5,7 @@
 
 export const site = {
   // Nama panggilan istri
-  name: "Cayaangkuu Cintakuuu Istrikuuu 💕💕😘❤️",
+  name: "Sayaangkuu Cintakuuu Istrikuuu 💕💕😘❤️",
   // Umur yang ke berapa (isi null kalau tidak mau ditampilkan)
   age: null as number | null,
   // Tanggal ulang tahun, format YYYY-MM-DD (dipakai untuk hitung mundur).
