@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image, getImage } from 'astro:assets';
+import { site, hero, captions, letter, reasons, finale } from '../config';
+import Flowers from '../components/Flower.astro';
+
+const modules = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true }
+);
+const photos = Object.entries(modules)
+  .map(([path, mod]) => {
+    const file = path.split('/').pop()!;
+    return { file, src: mod.default, caption: captions[file] ?? '' };
+  })
+  .sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+
+const heroPhoto = photos[0];
+const big = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 1600, format: 'webp' })));
+---
+<Base>
+  <Flowers />
+  <main>
+    <section class="hero">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      {heroPhoto && (
+        <div class="hero-photo">
+          <Image src={heroPhoto.src} alt={`Foto ${site.name}`} widths={[320, 480, 640]} sizes="(max-width: 600px) 60vw, 320px" loading="eager" />
+        </div>
+      )}
+      <p class="eyebrow">{hero.eyebrow}</p>
+      <h1>{hero.headline}<br /><span class="name">{site.name}{site.age ? `, ${site.age}` : ''}</span></h1>
+      <p class="sub">{hero.subline}</p>
+      {site.birthday && <p class="countdown" id="countdown" data-date={site.birthday}></p>}
+      <a class="down" href="#galeri" aria-label="Gulir ke bawah">↓</a>
+    </section>
+
+    {photos.length > 0 && (
+      <section id="galeri" class="gallery reveal">
+        <h2>Foto-foto Istrikuuu</h2>
+        <div class="grid">
+          {photos.map((p, i) => (
+            <figure>
+              <button type="button" class="thumb" data-index={i} aria-label={`Perbesar foto ${i + 1}`}>
+                <Image src={p.src} alt={p.caption || `Foto ${i + 1}`} widths={[400, 700, 1000]} sizes="(max-width: 700px) 50vw, 33vw" loading="lazy" />
+              </button>
+              {p.caption && <figcaption>{p.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="letter reveal">
+      <h2>{letter.title}</h2>
+      {letter.paragraphs.map((t) => <p>{t}</p>)}
+      <p class="sign">{letter.closing}<br /><strong>{site.from}</strong></p>
+    </section>
+
+    {reasons.length > 0 && (
+      <section class="reasons reveal">
+        <h2>Yang kusyukuri dari kamu</h2>
+        <ul>
+          {reasons.map((r) => <li>{r}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="finale reveal">
+      <button id="celebrate" type="button">{finale.buttonLabel}</button>
+      <p id="finale-msg" hidden>{finale.message}</p>
+    </section>
+
+    <footer>Dibuat dengan cinta oleh {site.from}</footer>
+  </main>
+
+  <dialog id="lightbox">
+    <button type="button" class="close" aria-label="Tutup">×</button>
+    <button type="button" class="nav prev" aria-label="Sebelumnya">‹</button>
+    <img id="lb-img" alt="" />
+    <p id="lb-cap"></p>
+    <button type="button" class="nav next" aria-label="Berikutnya">›</button>
+  </dialog>
+
+  <script id="photo-data" type="application/json" set:html={JSON.stringify(photos.map((p, i) => ({ src: big[i].src, caption: p.caption })))} />
+</Base>
+
+<style>
+  main { overflow-x: hidden; position: relative; z-index: 1; }
+  section { padding: 5rem 1.5rem; max-width: 960px; margin: 0 auto; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem, 4vw, 2.2rem); text-align: center; margin-bottom: 2.5rem; }
+
+  .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; max-width: none; background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 65%); }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  .hero-photo { width: min(60vw, 280px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 12px 40px rgba(217, 98, 127, .25); margin-bottom: 2rem; animation: float 6s ease-in-out infinite; }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--muted); }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 8vw, 4.2rem); line-height: 1.15; margin: .6rem 0; }
+  .name { color: var(--accent); font-style: italic; }
+  .sub { color: var(--muted); max-width: 28rem; }
+  .countdown { margin-top: 1rem; font-size: .95rem; color: var(--accent); }
+  .down { margin-top: 2.5rem; font-size: 1.5rem; color: var(--accent); text-decoration: none; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  .grid { columns: 2; column-gap: 1rem; }
+  @media (min-width: 700px) { .grid { columns: 3; column-gap: 1.25rem; } }
+  figure { break-inside: avoid; margin-bottom: 1rem; background: var(--card); padding: .5rem; border-radius: 12px; box-shadow: 0 4px 18px rgba(58, 42, 46, .08); }
+  .thumb { all: unset; display: block; cursor: zoom-in; border-radius: 8px; overflow: hidden; width: 100%; }
+  .thumb img { width: 100%; transition: transform .5s; }
+  .thumb:hover img, .thumb:focus-visible img { transform: scale(1.04); }
+  .thumb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  figcaption { font-size: .85rem; color: var(--muted); padding: .6rem .3rem .2rem; font-family: var(--serif); font-style: italic; }
+
+  .letter { max-width: 640px; }
+  .letter p { font-family: var(--serif); font-size: 1.15rem; margin-bottom: 1.2rem; }
+  .sign { margin-top: 2rem; text-align: right; color: var(--accent); }
+
+  .reasons ul { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .reasons li { background: var(--card); padding: 1.4rem; border-radius: 14px; box-shadow: 0 4px 18px rgba(58, 42, 46, .07); text-align: center; border-top: 3px solid var(--accent); }
+
+  .finale { text-align: center; padding-bottom: 6rem; }
+  #celebrate { font: inherit; font-size: 1.1rem; padding: .9rem 2rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgba(217, 98, 127, .35); transition: transform .2s; }
+  #celebrate:hover { transform: scale(1.05); }
+  #finale-msg { margin-top: 1.5rem; font-family: var(--serif); font-size: 1.3rem; }
+  footer { text-align: center; padding: 2rem 1rem 3rem; color: var(--muted); font-size: .85rem; }
+
+  dialog { border: 0; background: rgba(20, 12, 14, .92); width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 1rem; color: #fff; }
+  dialog[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; }
+  dialog img { max-height: 78dvh; max-width: 92vw; object-fit: contain; border-radius: 8px; }
+  #lb-cap { font-family: var(--serif); font-style: italic; text-align: center; min-height: 1.5em; }
+  dialog button { all: unset; cursor: pointer; color: #fff; font-size: 2.4rem; padding: .3rem .8rem; position: absolute; }
+  dialog .close { top: .5rem; right: .8rem; }
+  dialog .prev { left: .3rem; top: 50%; }
+  dialog .next { right: .3rem; top: 50%; }
+  dialog::backdrop { background: transparent; }
+</style>
+
+<script>
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // Countdown
+  const cd = document.getElementById('countdown');
+  if (cd?.dataset.date) {
+    const [y, m, d] = cd.dataset.date.split('-').map(Number);
+    const tick = () => {
+      const now = new Date();
+      let target = new Date(now.getFullYear(), m - 1, d);
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (target.getTime() === today.getTime()) { cd.textContent = '🎉 Hari ini harinya!'; return; }
+      if (target < today) target = new Date(now.getFullYear() + 1, m - 1, d);
+      const days = Math.round((target.getTime() - today.getTime()) / 86400000);
+      cd.textContent = `${days} hari lagi menuju hari spesialmu`;
+    };
+    tick();
+  }
+
+  // Confetti
+  const canvas = document.getElementById('confetti') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const colors = ['#d9627f', '#f2b880', '#8fb0d6', '#b19be0', '#8fc79a', '#f6d6d6'];
+  type P = { x: number; y: number; vx: number; vy: number; r: number; c: string; rot: number; vr: number };
+  let parts: P[] = [];
+  let raf = 0;
+  const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+  resize(); addEventListener('resize', resize);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function burst(n = 140) {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      parts.push({ x: innerWidth / 2, y: innerHeight * 0.4, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -13 - 3, r: 4 + Math.random() * 5, c: colors[(Math.random() * colors.length) | 0], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3 });
+    }
+    if (!raf) loop();
+  }
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach((p) => {
+      p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vx *= 0.99;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+    });
+    parts = parts.filter((p) => p.y < canvas.height + 20);
+    raf = parts.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  setTimeout(() => burst(120), 500);
+  document.getElementById('celebrate')?.addEventListener('click', () => {
+    burst(220);
+    const m = document.getElementById('finale-msg');
+    if (m) m.hidden = false;
+  });
+
+  // Lightbox
+  const photos: { src: string; caption: string }[] = JSON.parse(document.getElementById('photo-data')!.textContent || '[]');
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const cap = document.getElementById('lb-cap')!;
+  let idx = 0;
+  const show = (i: number) => {
+    if (!photos.length) return;
+    idx = (i + photos.length) % photos.length;
+    img.src = photos[idx].src; img.alt = photos[idx].caption; cap.textContent = photos[idx].caption;
+  };
+  document.querySelectorAll<HTMLElement>('.thumb').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.index)); dlg.showModal(); }));
+  dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.prev')!.addEventListener('click', () => show(idx - 1));
+  dlg.querySelector('.next')!.addEventListener('click', () => show(idx + 1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  addEventListener('keydown', (e) => {
+    if (!dlg.open) return;
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+</script>

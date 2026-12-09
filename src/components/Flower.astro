@@ -1,0 +1,68 @@
+---
+// x/y dalam persen layar, size dalam px (desktop), color = warna kelopak.
+const flowers = [
+  { x: 3,  y: 6,  size: 120, color: '#f4a6b8', delay: 0,   dur: 7 },
+  { x: 88, y: 4,  size: 150, color: '#f6c28b', delay: 1.2, dur: 8 },
+  { x: 14, y: 30, size: 70,  color: '#c9b4ec', delay: 2,   dur: 6 },
+  { x: 92, y: 34, size: 90,  color: '#f4a6b8', delay: .6,  dur: 7.5 },
+  { x: 2,  y: 58, size: 140, color: '#f6c28b', delay: 1.8, dur: 9 },
+  { x: 86, y: 62, size: 120, color: '#c9b4ec', delay: 2.6, dur: 7 },
+  { x: 12, y: 86, size: 100, color: '#f4a6b8', delay: .9,  dur: 8 },
+  { x: 80, y: 88, size: 150, color: '#f6c28b', delay: 1.5, dur: 8.5 },
+  { x: 46, y: 94, size: 70,  color: '#c9b4ec', delay: 2.2, dur: 6.5 },
+];
+const leaves = [
+  { x: 9,  y: 14, rot: -30, size: 60 },
+  { x: 84, y: 16, rot: 40,  size: 70 },
+  { x: 8,  y: 70, rot: 25,  size: 70 },
+  { x: 90, y: 76, rot: -35, size: 60 },
+];
+---
+<div class="flowers" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="flower" viewBox="0 0 100 100">
+        <g fill="currentColor">
+          <ellipse cx="50" cy="26" rx="14" ry="22" />
+          <ellipse cx="50" cy="26" rx="14" ry="22" transform="rotate(60 50 50)" />
+          <ellipse cx="50" cy="26" rx="14" ry="22" transform="rotate(120 50 50)" />
+          <ellipse cx="50" cy="26" rx="14" ry="22" transform="rotate(180 50 50)" />
+          <ellipse cx="50" cy="26" rx="14" ry="22" transform="rotate(240 50 50)" />
+          <ellipse cx="50" cy="26" rx="14" ry="22" transform="rotate(300 50 50)" />
+        </g>
+        <circle cx="50" cy="50" r="11" fill="#f7d56e" />
+        <circle cx="50" cy="50" r="5" fill="#e9b949" />
+      </symbol>
+      <symbol id="leaf" viewBox="0 0 100 100">
+        <path d="M10 90 C10 40 40 10 90 10 C90 60 60 90 10 90 Z" fill="currentColor" />
+      </symbol>
+    </defs>
+  </svg>
+
+  {leaves.map((l) => (
+    <svg class="leaf" style={`left:${l.x}%;top:${l.y}%;width:${l.size}px;height:${l.size}px;transform:rotate(${l.rot}deg)`}>
+      <use href="#leaf" />
+    </svg>
+  ))}
+
+  {flowers.map((f) => (
+    <svg
+      class="flower"
+      style={`left:${f.x}%;top:${f.y}%;--s:${f.size}px;color:${f.color};animation-delay:${f.delay}s;animation-duration:${f.dur}s`}
+    >
+      <use href="#flower" />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .flowers { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .flower { position: absolute; width: calc(var(--s) * .6); height: calc(var(--s) * .6); opacity: .45; transform-origin: center; animation: sway ease-in-out infinite; }
+  .leaf { position: absolute; color: #a9d3ae; opacity: .45; }
+  @media (min-width: 700px) { .flower { width: var(--s); height: var(--s); opacity: .5; } }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(8deg) translateY(-10px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .flower { animation: none; } }
+</style>
