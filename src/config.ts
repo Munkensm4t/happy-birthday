@@ -19,7 +19,7 @@ export const site = {
 
 export const hero = {
   eyebrow: "Teruntuk istriku tercintaku",
-  headline: "Happy Birthday 🥳🥳🎉🎉",
+  headline: "Happy Birthday 🥳🎉",
   subline:
     "Today is your day, and I hope it's filled with love, laughter, and all the things that make you happiest.",
 };

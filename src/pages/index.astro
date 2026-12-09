@@ -23,9 +23,24 @@ const big = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 16
   <main>
     <section class="hero">
       <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="garland" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="balloon balloon-left" aria-hidden="true"></div>
+      <div class="balloon balloon-right" aria-hidden="true"></div>
+      <div class="party-badge" aria-label="Hari istimewa">
+        <span>✦</span>
+        <b>Cayaangkuu Special Day</b>
+        <span>✦</span>
+      </div>
       {heroPhoto && (
-        <div class="hero-photo">
-          <Image src={heroPhoto.src} alt={`Foto ${site.name}`} widths={[320, 480, 640]} sizes="(max-width: 600px) 60vw, 320px" loading="eager" />
+        <div class="portrait">
+          <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
+          <span class="sparkle sparkle-two" aria-hidden="true">✦</span>
+          <span class="sparkle sparkle-three" aria-hidden="true">✦</span>
+          <div class="hero-photo">
+            <Image src={heroPhoto.src} alt={`Foto ${site.name}`} widths={[320, 480, 640]} sizes="(max-width: 600px) 60vw, 320px" loading="eager" />
+          </div>
         </div>
       )}
       <p class="eyebrow">{hero.eyebrow}</p>
@@ -90,18 +105,45 @@ const big = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 16
   section { padding: 5rem 1.5rem; max-width: 960px; margin: 0 auto; }
   h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem, 4vw, 2.2rem); text-align: center; margin-bottom: 2.5rem; }
 
-  .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; max-width: none; background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 65%); }
+  .hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; max-width: none; overflow: hidden; background: radial-gradient(circle at 50% 18%, rgba(255,255,255,.95), transparent 34%), radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 68%); }
   #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
-  .hero-photo { width: min(60vw, 280px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: 0 12px 40px rgba(217, 98, 127, .25); margin-bottom: 2rem; animation: float 6s ease-in-out infinite; }
+  .garland { position: absolute; top: 0; left: 50%; width: min(90vw, 760px); height: 42px; transform: translateX(-50%); display: flex; justify-content: space-around; align-items: flex-start; border-bottom: 3px solid rgba(217, 98, 127, .25); border-radius: 0 0 50% 50%; }
+  .garland span { width: 28px; height: 35px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: #f4a6b8; margin-top: 0; transform-origin: top; animation: flag-sway 3s ease-in-out infinite; }
+  .garland span:nth-child(2n) { background: #f6c28b; animation-delay: -.5s; }
+  .garland span:nth-child(3n) { background: #c9b4ec; animation-delay: -1s; }
+  @keyframes flag-sway { 50% { transform: rotate(5deg) translateY(3px); } }
+  .party-badge { display: inline-flex; align-items: center; gap: .65rem; margin: 1.2rem 0 1.1rem; padding: .55rem 1.15rem; border: 1px solid rgba(217, 98, 127, .18); border-radius: 999px; background: rgba(255,255,255,.86); color: var(--accent); box-shadow: 0 8px 24px rgba(217, 98, 127, .12); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+  .party-badge span { font-size: .65rem; }
+  .portrait { position: relative; width: min(64vw, 300px); margin-bottom: 1.7rem; padding: 8px; border-radius: 50%; background: linear-gradient(135deg, #fff 20%, #f6c28b 50%, #f4a6b8 80%, #fff); box-shadow: 0 14px 44px rgba(217, 98, 127, .24), 0 0 0 10px rgba(255,255,255,.7); }
+  .hero-photo { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid #fff; box-shadow: inset 0 0 30px rgba(58,42,46,.08); animation: float 6s ease-in-out infinite; }
   .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .sparkle { position: absolute; z-index: 2; color: #e8b849; font-size: 1.35rem; filter: drop-shadow(0 3px 4px rgba(232,184,73,.25)); animation: twinkle 2.2s ease-in-out infinite; }
+  .sparkle-one { top: 4%; right: 2%; }
+  .sparkle-two { bottom: 11%; left: -7%; animation-delay: -.7s; }
+  .sparkle-three { top: 17%; left: -4%; font-size: .9rem; animation-delay: -1.4s; }
+  @keyframes twinkle { 50% { transform: scale(.65) rotate(20deg); opacity: .55; } }
+  .balloon { position: absolute; top: 20%; width: 72px; height: 92px; border-radius: 50% 50% 46% 46%; opacity: .82; box-shadow: inset -10px -8px 18px rgba(58,42,46,.08); animation: balloon-float 5s ease-in-out infinite; }
+  .balloon::after { content: ''; position: absolute; left: 50%; bottom: -38px; width: 1px; height: 42px; background: rgba(58,42,46,.25); transform-origin: top; transform: rotate(8deg); }
+  .balloon-left { left: 6%; background: #f4a6b8; }
+  .balloon-right { right: 7%; top: 26%; background: #c9b4ec; animation-delay: -2s; }
+  @keyframes balloon-float { 50% { transform: translateY(-14px) rotate(4deg); } }
+  @media (max-width: 600px) {
+    .garland { width: 100%; }
+    .garland span { width: 22px; height: 30px; }
+    .balloon { width: 44px; height: 58px; top: 18%; }
+    .balloon-left { left: 3%; }
+    .balloon-right { right: 3%; top: 22%; }
+  }
   @keyframes float { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .garland span, .sparkle, .balloon, .hero-photo, .down { animation: none; }
+  }
   .eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--muted); }
   h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 8vw, 4.2rem); line-height: 1.15; margin: .6rem 0; }
   .name { color: var(--accent); font-style: italic; }
   .sub { color: var(--muted); max-width: 28rem; }
   .countdown { margin-top: 1rem; font-size: .95rem; color: var(--accent); }
-  .down { margin-top: 2.5rem; font-size: 1.5rem; color: var(--accent); text-decoration: none; animation: bob 2s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translateY(6px); } }
+  .down { margin-top: 2.5rem; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; line-height: 1; color: var(--accent); text-decoration: none; background: #fff; border-radius: 50%; box-shadow: 0 6px 20px rgba(217, 98, 127, .3); animation: bob 2s ease-in-out infinite; }  @keyframes bob { 50% { transform: translateY(6px); } }
 
   .grid { columns: 2; column-gap: 1rem; }
   @media (min-width: 700px) { .grid { columns: 3; column-gap: 1.25rem; } }
